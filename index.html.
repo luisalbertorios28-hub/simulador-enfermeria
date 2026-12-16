@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de velocidad de infusión intravenosa</title>
+  <style>
+    :root { font-family: Arial, Helvetica, sans-serif; color: #203040; background: #f3f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 14px; }
+    main { max-width: 760px; margin: 0 auto; background: white; border-radius: 16px; padding: 28px; box-shadow: 0 5px 22px rgba(20,40,60,.09); }
+    h1 { margin: 0 0 8px; color: #174b67; font-size: 1.75rem; }
+    .subtitle { color: #536575; margin: 0 0 24px; line-height: 1.5; }
+    .field { margin: 24px 0; }
+    .field label { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; margin-bottom: 12px; }
+    output { color: #126b78; font-size: 1.1rem; }
+    input[type="range"] { width: 100%; accent-color: #167d8d; }
+    .range-labels { display: flex; justify-content: space-between; color: #657583; font-size: .85rem; }
+    .result { background: #eaf4f5; border: 1px solid #c9e1e4; border-radius: 12px; padding: 22px; text-align: center; margin: 26px 0; }
+    .result small { display: block; color: #385b64; font-weight: 700; }
+    #answer { display: block; font-size: clamp(2.1rem, 8vw, 3.1rem); color: #075e6b; font-weight: 800; margin: 8px 0; }
+    #calculation { color: #405c63; font-size: .95rem; }
+    .formula, .limits { border-radius: 10px; padding: 16px; margin-top: 18px; line-height: 1.55; }
+    .formula { background: #f5f7f9; }
+    .limits { background: #fff7e8; border-left: 4px solid #d69b35; }
+    h2 { font-size: 1.08rem; color: #174b67; margin: 0 0 8px; }
+    button { border: 0; background: #174b67; color: white; border-radius: 8px; padding: 11px 18px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #0f394f; }
+    .actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    footer { margin-top: 22px; color: #687783; font-size: .82rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Simulador de velocidad de infusión intravenosa</h1>
+  <p class="subtitle">Recurso educativo para Enfermería · Ejercicio de cálculo con equipo de macrogoteo.</p>
+
+  <section class="field">
+    <label for="volume">Volumen de solución <output id="volumeValue">500 ml</output></label>
+    <input id="volume" type="range" min="250" max="1000" step="50" value="500">
+    <div class="range-labels"><span>250 ml</span><span>1.000 ml</span></div>
+  </section>
+
+  <section class="field">
+    <label for="hours">Tiempo de infusión <output id="hoursValue">4 horas</output></label>
+    <input id="hours" type="range" min="1" max="12" step="1" value="4">
+    <div class="range-labels"><span>1 hora</span><span>12 horas</span></div>
+  </section>
+
+  <section class="result" aria-live="polite">
+    <small>VELOCIDAD CALCULADA</small>
+    <span id="answer">42 gotas/min</span>
+    <span id="calculation">(500 × 20) / (4 × 60) = 41,67; redondeado: 42 gotas/min</span>
+  </section>
+
+  <section class="formula">
+    <h2>Fórmula utilizada</h2>
+    <p><strong>Gotas por minuto = (Volumen en ml × factor de goteo) / (Tiempo en horas × 60)</strong></p>
+    <p>Factor de goteo establecido para este ejercicio: <strong>20 gotas/ml</strong>.</p>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="reset">Restablecer valores</button>
+  </div>
+
+  <section class="limits">
+    <h2>Límites y uso educativo</h2>
+    <p>Este simulador representa únicamente el cálculo matemático de la velocidad de infusión con un factor de goteo fijo de 20 gotas/ml. No contempla la situación clínica del paciente, las características de los medicamentos, la compatibilidad de las soluciones ni las indicaciones médicas particulares. No reemplaza la valoración profesional, la prescripción ni los protocolos institucionales. No debe utilizarse para regular infusiones en pacientes reales.</p>
+  </section>
+
+  <footer>Asignatura: Enfermería en el Cuidado del Adulto y del Anciano. Verificar siempre los cálculos y las indicaciones correspondientes en el contexto clínico.</footer>
+</main>
+
+<script>
+  const volume = document.getElementById('volume');
+  const hours = document.getElementById('hours');
+  const volumeValue = document.getElementById('volumeValue');
+  const hoursValue = document.getElementById('hoursValue');
+  const answer = document.getElementById('answer');
+  const calculation = document.getElementById('calculation');
+
+  function update() {
+    const v = Number(volume.value);
+    const h = Number(hours.value);
+    const raw = (v * 20) / (h * 60);
+    const rounded = Math.round(raw);
+    volumeValue.textContent = `${v} ml`;
+    hoursValue.textContent = `${h} ${h === 1 ? 'hora' : 'horas'}`;
+    answer.textContent = `${rounded} gotas/min`;
+    calculation.textContent = `(${v} × 20) / (${h} × 60) = ${raw.toFixed(2).replace('.', ',')}; redondeado: ${rounded} gotas/min`;
+  }
+
+  volume.addEventListener('input', update);
+  hours.addEventListener('input', update);
+  document.getElementById('reset').addEventListener('click', () => {
+    volume.value = 500;
+    hours.value = 4;
+    update();
+  });
+  update();
+</script>
+</body>
+</html>  
